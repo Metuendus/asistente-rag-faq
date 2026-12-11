@@ -31,7 +31,7 @@ def cargar():
         except (KeyError, TypeError, json.JSONDecodeError):
             salida = {}
         por_metrica = {}
-        for c in r["gradingResult"].get("componentResults", []):
+        for c in (r.get("gradingResult") or {}).get("componentResults") or []:
             m = (c.get("assertion") or {}).get("metric")
             if m:
                 por_metrica[m] = (c.get("pass"), c.get("reason", ""))
@@ -55,6 +55,9 @@ def encabezado(ws, columnas, anchos):
 
 def main():
     datos, filas = cargar()
+    errores = sum(1 for f in filas if not f["metricas"])
+    if errores == len(filas):
+        sys.exit("Todas las pruebas fallaron con error (¿falta exportar ANTHROPIC_API_KEY?). Revisa la salida de promptfoo.")
     wb = Workbook()
 
     res = wb.active
