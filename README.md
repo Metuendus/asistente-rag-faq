@@ -41,7 +41,7 @@ Plan B sin ADK (SDK de Anthropic directo, salida con JSON Schema): `ASISTENTE_MO
 | `datos/paginas.jsonl` | Texto extraído de cada página usada (URL, título, fecha y texto) |
 | `datos/html/` | Copia local del HTML descargado (gzip) |
 | `promptfooconfig.yaml` | Evaluación con promptfoo: graders deterministas + juez LLM (Sonnet 5.5) |
-| `evaluacion/` | Preguntas (CSV), proveedor y aserciones de promptfoo, benchmark de recuperación y resultados |
+| `evaluacion/` | Preguntas (CSV), proveedor y aserciones de promptfoo, benchmark de recuperación, resultados y su exportación a XLSX |
 | `docs/nota-de-diseno.pdf` | Arquitectura, decisiones, riesgos y pasos a producción |
 | `docs/bitacora.md` | Supuestos, atajos, uso de IA, tiempo y modelo |
 
@@ -61,6 +61,7 @@ Usa el proyecto activo de `gcloud` (o agrega `--project=TU_PROYECTO`). `read -s`
 
 ```bash
 npx promptfoo@latest eval -o evaluacion/resultados.html -o evaluacion/resultados.json
+uv run python evaluacion/exportar_xlsx.py   # resultados_preguntas_prueba.xlsx a partir de resultados.json
 uv run python evaluacion/recuperacion_faq.py   # recuperación sin LLM sobre las 1,163 FAQ del sitio
 ```
 

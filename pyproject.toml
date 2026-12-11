@@ -12,6 +12,7 @@ dependencies = [
     "litellm>=1.113",
     "fastapi",
     "uvicorn",
+    "openpyxl",
 ]
 
 [tool.uv]

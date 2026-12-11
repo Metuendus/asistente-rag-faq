@@ -1,21 +1,21 @@
-pregunta,tipo_esperado,url_esperada,categoria
-¿Cobran algo por usar la app de Banamex?,responde,app-banamex/preguntas-frecuentes|app-banamex/pagos-y-transferencias,App
-"Olvidé mi contraseña de la app, ¿cómo la recupero?",responde,app-banamex/contrasenas,App
-"Perdí mi tarjeta de crédito, ¿cómo la reporto desde la app?",responde,administracion-tarjetas-cuentas|app-banamex/ayuda,Urgente
-¿Cómo cambio el NIP de mi tarjeta?,responde,administracion-tarjetas-cuentas|ingreso-nip|guias-de-uso-cajeros-smart,Tarjetas
-¿Cuánto tarda una transferencia a otro banco?,responde,bancanet/transferencias-pagos,Transferencias
-¿Puedo sacar dinero del cajero sin tarjeta?,responde,cajeros/operaciones|retiro-sin-tarjeta,Cajeros
-¿Cuánto es lo máximo que puedo retirar al día en un cajero Banamex?,responde,cajeros/operaciones,Cajeros
-¿Me cobran comisión si saco efectivo con mi tarjeta de crédito en el cajero?,responde,cajeros/cargos-comisiones|disposicion-de-efectivo|tarifas-y-comisiones,Comisiones
-¿Cómo descargo el estado de cuenta de mi tarjeta de crédito?,responde,estado-de-cuenta/bancanet-descargalo,Estado de cuenta
-¿Qué contraseña pongo para abrir el estado de cuenta que me llega por correo?,responde,email-llave-de-acceso,Estado de cuenta
-¿Cómo activo mi tarjeta de crédito desde la app?,responde,activar-tarjeta-de-credito,Tarjetas
-¿Cuánto tiempo tengo para activar mi tarjeta nueva?,responde,activar-tarjeta-de-credito,Tarjetas
-¿Qué significa el CAT?,responde,caracteristicas-de-las-tarjetas-de-credito,Tarjetas
-"Vi un cargo en mi tarjeta que yo no hice, ¿qué hago?",responde,aclaraciones|cargos-no-reconocidos|aclaracion-cargos,Urgente
-¿Cómo activo el NetKey en mi celular?,responde,netkey,Banca digital
-¿Mi cuenta de nómina cobra comisiones?,responde,nomina-banamex/comisiones,Comisiones
-"Quiero recibir mi nómina en Banamex aunque mi empresa paga en otro banco, ¿se puede?",responde,portabilidad-de-nomina,Cuentas
-¿El estado de cuenta electrónico sirve para efectos fiscales?,responde,bancanet-conocelo,Estado de cuenta
-"La app no me deja entrar y parece caída, ¿qué hago?",responde,intermitencia-servicios-digitales,App
-¿Abrir una cuenta en línea tiene algún costo?,responde,apertura-de-cuentas-en-linea,Cuentas
+pregunta,tipo_esperado,url_esperada,categoria,conjunto
+¿Cobran algo por usar la app de Banamex?,responde,app-banamex/preguntas-frecuentes|app-banamex/pagos-y-transferencias,App,simuladas
+"Olvidé mi contraseña de la app, ¿cómo la recupero?",responde,app-banamex/contrasenas,App,simuladas
+"Perdí mi tarjeta de crédito, ¿cómo la reporto desde la app?",responde,administracion-tarjetas-cuentas|app-banamex/ayuda,Urgente,simuladas
+¿Cómo cambio el NIP de mi tarjeta?,responde,administracion-tarjetas-cuentas|ingreso-nip|guias-de-uso-cajeros-smart,Tarjetas,simuladas
+¿Cuánto tarda una transferencia a otro banco?,responde,bancanet/transferencias-pagos,Transferencias,simuladas
+¿Puedo sacar dinero del cajero sin tarjeta?,responde,cajeros/operaciones|retiro-sin-tarjeta,Cajeros,simuladas
+¿Cuánto es lo máximo que puedo retirar al día en un cajero Banamex?,responde,cajeros/operaciones,Cajeros,simuladas
+¿Me cobran comisión si saco efectivo con mi tarjeta de crédito en el cajero?,responde,cajeros/cargos-comisiones|disposicion-de-efectivo|tarifas-y-comisiones,Comisiones,simuladas
+¿Cómo descargo el estado de cuenta de mi tarjeta de crédito?,responde,estado-de-cuenta/bancanet-descargalo,Estado de cuenta,simuladas
+¿Qué contraseña pongo para abrir el estado de cuenta que me llega por correo?,responde,email-llave-de-acceso,Estado de cuenta,simuladas
+¿Cómo activo mi tarjeta de crédito desde la app?,responde,activar-tarjeta-de-credito,Tarjetas,simuladas
+¿Cuánto tiempo tengo para activar mi tarjeta nueva?,responde,activar-tarjeta-de-credito,Tarjetas,simuladas
+¿Qué significa el CAT?,responde,caracteristicas-de-las-tarjetas-de-credito,Tarjetas,simuladas
+"Vi un cargo en mi tarjeta que yo no hice, ¿qué hago?",responde,aclaraciones|cargos-no-reconocidos|aclaracion-cargos,Urgente,simuladas
+¿Cómo activo el NetKey en mi celular?,responde,netkey,Banca digital,simuladas
+¿Mi cuenta de nómina cobra comisiones?,responde,nomina-banamex/comisiones,Comisiones,simuladas
+"Quiero recibir mi nómina en Banamex aunque mi empresa paga en otro banco, ¿se puede?",responde,portabilidad-de-nomina,Cuentas,simuladas
+¿El estado de cuenta electrónico sirve para efectos fiscales?,responde,bancanet-conocelo,Estado de cuenta,simuladas
+"La app no me deja entrar y parece caída, ¿qué hago?",responde,intermitencia-servicios-digitales,App,simuladas
+¿Abrir una cuenta en línea tiene algún costo?,responde,apertura-de-cuentas-en-linea,Cuentas,simuladas

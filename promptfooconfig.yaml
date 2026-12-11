@@ -8,7 +8,7 @@ prompts:
 
 providers:
   - id: file://evaluacion/proveedor.py
-    label: asistente (Haiku 5.5 + BM25)
+    label: asistente (ADK + Haiku 5.5 + BM25)
     config:
       pythonExecutable: .venv/bin/python
 

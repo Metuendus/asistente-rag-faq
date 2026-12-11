@@ -6,3 +6,4 @@ google-adk>=2.16
 litellm>=1.113
 fastapi
 uvicorn
+openpyxl
