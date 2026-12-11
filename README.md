@@ -2,13 +2,15 @@
 
 > Ejercicio de evaluación. No es un canal oficial de Banamex.
 
-## Cómo correrlo (Python 3.10+ y Node 20+)
+## Cómo correrlo ([uv](https://docs.astral.sh/uv/) y Node 20+)
 
 ```bash
-pip install -r requirements.txt
+uv sync
 export ANTHROPIC_API_KEY=$(gcloud secrets versions access latest --secret=anthropic-api-key)  # o tu key; sin key responde en modo sin LLM
 ./iniciar.sh   # backend en :8000 y frontend en http://localhost:3000
 ```
+
+Sin uv: `pip install -r requirements.txt` (Python 3.11+) y el mismo `./iniciar.sh`.
 
 ## Arquitectura
 
@@ -21,7 +23,7 @@ Next.js (web/)  ──/api──▶  FastAPI (api.py)  ──▶  motor.responde
                                                          after_model_callback: valida JSON (Pydantic) + verifica cifras
 ```
 
-Cada control queda en el estado de la sesión de ADK (`control`, `puntaje_bm25`, `recuperados`, `json_valido`, `cifras_no_verificadas`). Para ver la traza de cada paso: `adk web .` y abrir el agente `agente`.
+Cada control queda en el estado de la sesión de ADK (`control`, `puntaje_bm25`, `recuperados`, `json_valido`, `cifras_no_verificadas`). Para ver la traza de cada paso: `uv run adk web .` y abrir el agente `agente`.
 
 Plan B sin ADK (SDK de Anthropic directo, salida con JSON Schema): `ASISTENTE_MOTOR=api ./iniciar.sh`.
 
@@ -30,6 +32,7 @@ Plan B sin ADK (SDK de Anthropic directo, salida con JSON Schema): `ASISTENTE_MO
 | Archivo | Qué es |
 |---|---|
 | `web/` | Interfaz de chat en Next.js: aviso de «no oficial», fuentes con fecha, tipo de respuesta, verificación de cifras y detalle técnico |
+| `pyproject.toml`, `uv.lock` | Dependencias de Python (uv); `requirements.txt` para pip |
 | `api.py` | API (FastAPI): `POST /api/chat`, `GET /api/alcance` |
 | `agente/` | Agente de Google ADK con los controles como callbacks y el runner con memoria por sesión |
 | `motor.py` | Búsqueda BM25, reglas de datos sensibles, instrucciones del modelo, verificación de cifras y modo sin LLM |
@@ -58,7 +61,7 @@ Usa el proyecto activo de `gcloud` (o agrega `--project=TU_PROYECTO`). `read -s`
 
 ```bash
 npx promptfoo@latest eval -o evaluacion/resultados.html -o evaluacion/resultados.json
-python evaluacion/recuperacion_faq.py   # recuperación sin LLM sobre las 1,163 FAQ del sitio
+uv run python evaluacion/recuperacion_faq.py   # recuperación sin LLM sobre las 1,163 FAQ del sitio
 ```
 
-Para volver a descargar el contenido: `python recolectar.py` (≈20 min). Modelo por defecto: `claude-haiku-5-5` (cambiar con `ASISTENTE_MODELO`).
+Para volver a descargar el contenido: `uv run python recolectar.py` (≈20 min). Modelo por defecto: `claude-haiku-5-5` (cambiar con `ASISTENTE_MODELO`).

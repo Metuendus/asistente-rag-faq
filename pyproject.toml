@@ -1,0 +1,18 @@
+[project]
+name = "asistente-rag-faq"
+version = "0.2.0"
+description = "Prototipo de asistente con contenido público de banamex.com (ejercicio de evaluación, no oficial)"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.19",
+    "beautifulsoup4",
+    "lxml",
+    "requests",
+    "google-adk>=2.16",
+    "litellm>=1.113",
+    "fastapi",
+    "uvicorn",
+]
+
+[tool.uv]
+package = false

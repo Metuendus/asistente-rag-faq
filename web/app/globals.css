@@ -1,19 +1,79 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Tokens neutros (monocromo + acentos funcionales).
+ * Ningún color corresponde a una marca bancaria real.
+ */
+@theme {
+  --font-sans: var(--font-dm-sans), "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-ink: #0a0a0a;
+  --color-charcoal: #222222;
+  --color-slate: #45515e;
+  --color-steel: #5f5f5f;
+  --color-stone: #8e8e93;
+  --color-canvas: #ffffff;
+  --color-surface: #f7f8fa;
+  --color-surface-soft: #f2f3f5;
+  --color-hairline: #e5e7eb;
+  --color-hairline-soft: #eaecf0;
+  --color-focus: #1d4ed8;
+
+  /* Estados de respuesta (fondo / texto) */
+  --color-ok-bg: #e8f7ee;
+  --color-ok-fg: #13774f;
+  --color-none-bg: #f2f3f5;
+  --color-none-fg: #45515e;
+  --color-info-bg: #e6eefc;
+  --color-info-fg: #1d4ed8;
+  --color-warn-bg: #fdf3dc;
+  --color-warn-fg: #8a5a00;
+  --color-scope-bg: #2b2f36;
+  --color-scope-fg: #ffffff;
+  --color-danger-bg: #fdecec;
+  --color-danger-fg: #b42323;
+  --color-review-bg: #fff0e3;
+  --color-review-fg: #a14a00;
+
+  --radius-card: 16px;
+  --radius-tile: 12px;
+  --radius-input: 8px;
+
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-panel: 0 12px 16px -4px rgba(36, 36, 36, 0.08);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-hairline);
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+@keyframes dot-pulse {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.animate-dot {
+  animation: dot-pulse 1.2s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dot { animation: none; opacity: 0.6; }
 }

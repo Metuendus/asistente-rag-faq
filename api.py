@@ -45,7 +45,8 @@ def chat(p: Pregunta):
     return {
         "tipo": r["tipo"], "respuesta": r["respuesta"], "pregunta_visible": motor.enmascarar(p.pregunta),
         "fuentes": [{"n": i, "titulo": f.titulo, "url": f.url, "fecha": f.fecha[:10]} for i, f in enumerate(r["fuentes"], 1)],
-        "cifras_no_verificadas": r["cifras_no_verificadas"], "modo": r["modo"], "segundos": r["segundos"],
-        "traza": {"control": r.get("control") or r["modo"], "puntaje_bm25": r["puntaje"],
+        "cifras_no_verificadas": r["cifras_no_verificadas"], "segundos": r["segundos"],
+        "modo": "modelo" if r["modo"].startswith(("ADK", "claude")) else "extractivo",
+        "traza": {"control": r.get("control") or r["modo"], "puntaje_bm25": r["puntaje"], "detalle": r["modo"],
                   "recuperados": list(dict.fromkeys(f.url for f in r.get("recuperados", [])))},
     }
