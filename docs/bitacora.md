@@ -1,7 +1,5 @@
 # Bitácora
 
-> Borrador. José Carlos: ajusta lo que no sea exacto antes de enviarlo, sobre todo el tiempo y el uso de IA.
-
 ## Supuestos
 
 - El público son personas físicas (clientes y prospectos), no empresas.
@@ -24,13 +22,19 @@
 
 ## Uso de asistentes de IA
 
-- **Claude (Anthropic) como asistente de programación**: generó la primera versión del código (recolector, índice, reglas, agente ADK, API, interfaz en Next.js y evaluación) y el borrador de esta documentación a partir del alcance y las reglas del caso.
-- **Yo**: [ajustar] definí el alcance y el comportamiento esperado, revisé y probé el código, corrí la evaluación y revisé las respuestas a mano.
+- **Claude (Anthropic) como asistente de programación**: escribió el código (recolector, índice, reglas, agente ADK, API y evaluación), integró la interfaz y redactó el borrador de esta documentación, siguiendo mis decisiones y las reglas del caso.
+- **Claude Design**: generó el diseño de la interfaz en Next.js a partir de un prompt con el contrato de la API.
+- **Yo**: definí el alcance y el comportamiento esperado; tomé las decisiones de diseño (empezar con Haiku y subir solo con evidencia de los evals, evaluar con un framework y no con una hoja suelta, orquestar con ADK para que los controles sean auditables, human in the loop en contenido y escalamiento, llave en Secret Manager, Next.js y uv); revisé el código, lo probé en local con la API real, corrí la evaluación y revisé uno por uno los fallos del juez.
 - **En el producto**: Claude Haiku 5.5 genera las respuestas y Claude Sonnet 5.5 actúa como juez en la evaluación.
 
 ## Tiempo invertido
 
-[completar con el tiempo real]
+Unas 3 horas de trabajo propio, entre el 10 y el 11 de diciembre de 2026:
+- 45 min: leer el caso, definir alcance y reglas, revisar la primera versión.
+- 1 h 15 min: decisiones de modelo, evaluación, ADK, interfaz y credenciales, y revisión de cada cambio.
+- 1 h: correr el prototipo en local con la API real, probar la demo, correr promptfoo y revisar los resultados.
+
+La descarga del sitio (≈20 min) corrió sola. Me pasé de las 2 horas sugeridas por la migración a ADK y la interfaz en Next.js.
 
 ## Modelo y por qué
 
