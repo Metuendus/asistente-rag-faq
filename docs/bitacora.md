@@ -19,12 +19,12 @@
 - Fragmentos de tamaño fijo (~900 caracteres), sin respetar la estructura de las tablas.
 - Las páginas de «Ayuda urgente» cargan su contenido con JavaScript; no usé navegador headless y las excluí. El Centro de ayuda cubre esos temas.
 - Sin PDF (contratos, folletos): robots.txt los bloquea.
-- Historial de conversación corto (últimos 4 turnos) y sin persistencia.
-- Sin autenticación, logs ni despliegue: corre en local.
+- Memoria de conversación en la sesión de ADK en memoria (`InMemoryRunner`): se pierde al reiniciar.
+- Sin autenticación ni despliegue: corre en local. La traza de cada paso se ve con `adk web`, pero no se exporta a un sistema de observabilidad.
 
 ## Uso de asistentes de IA
 
-- **Claude (Anthropic) como asistente de programación**: generó la primera versión del código (recolector, índice, reglas, interfaz y evaluación) y el borrador de esta documentación a partir del alcance y las reglas del caso.
+- **Claude (Anthropic) como asistente de programación**: generó la primera versión del código (recolector, índice, reglas, agente ADK, API, interfaz en Next.js y evaluación) y el borrador de esta documentación a partir del alcance y las reglas del caso.
 - **Yo**: [ajustar] definí el alcance y el comportamiento esperado, revisé y probé el código, corrí la evaluación y revisé las respuestas a mano.
 - **En el producto**: Claude Haiku 5.5 genera las respuestas y Claude Sonnet 5.5 actúa como juez en la evaluación.
 
@@ -34,9 +34,11 @@
 
 ## Modelo y por qué
 
-**Claude Haiku 5.5** (`claude-haiku-5-5`) vía la API de Anthropic, con esfuerzo bajo y salida JSON estricta.
+**Claude Haiku 5.5** (`claude-haiku-5-5`) dentro de un agente de Google ADK, vía LiteLLM, con salida JSON validada con Pydantic.
 - Empecé por el modelo más pequeño: la búsqueda ya eligió las fuentes y el modelo solo redacta y clasifica.
 - Si los evals muestran fallas de fidelidad o de comportamiento, subo a Sonnet 5.5 y comparo con el mismo set.
 - El juez de la evaluación es Sonnet 5.5, distinto al que responde, para que el modelo no se califique a sí mismo.
 - La primera versión usaba Opus 5.5; lo cambié porque era más modelo del que la tarea necesita.
+- Migré la orquestación a ADK para que los controles sean callbacks auditables (cada paso queda en el estado de la sesión) en lugar de un flujo propio. El camino directo con el SDK de Anthropic quedó como plan B (`ASISTENTE_MOTOR=api`).
+- Cambié la interfaz de Streamlit a Next.js, que es como construyo los frontends en mi trabajo.
 - Sin API key, el prototipo funciona en modo extractivo (sin LLM): la búsqueda y las reglas no dependen del modelo.

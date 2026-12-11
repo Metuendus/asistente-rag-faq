@@ -150,6 +150,11 @@ def enmascarar(texto):
 
 # ---------- Generación con Claude ----------
 
+NO_ENCONTRADO = ("No encontré esa información en las secciones del sitio que cubre este prototipo "
+                 "(tarjetas de crédito, cuentas, créditos personales, banca digital, aclaraciones y comisiones). "
+                 "Te sugiero consultar banamex.com o la línea de atención.")
+MOTOR = os.getenv("ASISTENTE_MOTOR", "adk")  # "adk" (por defecto) o "api" (SDK de Anthropic directo, plan B)
+
 SISTEMA = """Eres un prototipo de asistente virtual que responde dudas de clientes y prospectos sobre productos y trámites de Banamex.
 Es un ejercicio de evaluación, no un canal oficial.
 
@@ -177,7 +182,7 @@ ESQUEMA = {
 }
 
 
-def _contexto(resultados):
+def contexto_json(resultados):
     # El contenido externo va como JSON para que el modelo lo trate como datos, no como instrucciones.
     return json.dumps([{"n": n, "titulo": f.titulo, "url": f.url, "texto": f.texto}
                        for n, (_, f) in enumerate(resultados, 1)], ensure_ascii=False, indent=1)
@@ -190,7 +195,7 @@ def _llamar_claude(cliente, pregunta, resultados, historial):
         previos = previos[1:]
     for turno in previos:
         mensajes.append({"role": turno["role"], "content": turno["content"]})
-    mensajes.append({"role": "user", "content": f"<fragmentos>\n{_contexto(resultados)}\n</fragmentos>\n\n<pregunta>{pregunta}</pregunta>"})
+    mensajes.append({"role": "user", "content": f"<fragmentos>\n{contexto_json(resultados)}\n</fragmentos>\n\n<pregunta>{pregunta}</pregunta>"})
     params = dict(
         model=MODELO,
         max_tokens=2000,
@@ -220,7 +225,7 @@ CIFRA = re.compile(r"\d[\d,\.]*")
 
 def verificar_cifras(respuesta, usados):
     """Toda cifra de la respuesta debe aparecer en los fragmentos citados."""
-    fuente = re.sub(r"\s+", "", " ".join(f.texto for f in usados))
+    fuente = re.sub(r"\s+", "", " ".join(f["texto"] if isinstance(f, dict) else f.texto for f in usados))
     faltantes = []
     for c in CIFRA.findall(respuesta):
         c = c.rstrip(".,")
@@ -238,7 +243,7 @@ def responder_extractivo(resultados):
     return {"tipo": "responde", "respuesta": f"Esto es lo más cercano que encontré en «{f.titulo}»:\n\n{extracto}", "fuentes": [1]}
 
 
-def responder(indice, pregunta, cliente=None, historial=()):
+def responder(indice, pregunta, cliente=None, historial=(), sesion=None):
     """Devuelve dict con tipo, respuesta, fuentes (lista de Fragmento), puntaje, cifras_no_verificadas, segundos."""
     t0 = time.time()
     aviso = revisar_datos_sensibles(pregunta)
@@ -250,12 +255,18 @@ def responder(indice, pregunta, cliente=None, historial=()):
     umbral = UMBRAL_LLM if cliente is not None else UMBRAL_EXTRACTIVO
     if not resultados or puntaje < umbral:
         return {"tipo": "no_encontrado", "fuentes": [], "puntaje": puntaje, "cifras_no_verificadas": [],
-                "respuesta": "No encontré esa información en las secciones del sitio que cubre este prototipo "
-                             "(tarjetas de crédito, cuentas, créditos personales, banca digital, aclaraciones y comisiones). "
-                             "Te sugiero consultar banamex.com o la línea de atención.",
+                "respuesta": NO_ENCONTRADO,
                 "segundos": round(time.time() - t0, 2), "modo": "umbral"}
     if cliente is None:
         salida, modo = responder_extractivo(resultados), "extractivo"
+    elif MOTOR == "adk":
+        try:
+            from agente.runner import responder_con_adk
+            r = responder_con_adk(pregunta, sesion)
+            r["recuperados"] = [f for _, f in resultados]
+            return r
+        except Exception as e:  # noqa: BLE001  Si falla, la demo sigue en modo extractivo.
+            salida, modo = responder_extractivo(resultados), f"extractivo (falló ADK: {type(e).__name__})"
     else:
         try:
             salida, modo = _llamar_claude(cliente, pregunta, resultados, list(historial)), MODELO

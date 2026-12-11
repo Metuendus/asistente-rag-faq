@@ -1,6 +1,8 @@
 anthropic>=2.19
-streamlit>=1.40
 beautifulsoup4
 lxml
 requests
-openpyxl
+google-adk>=2.16
+litellm>=1.113
+fastapi
+uvicorn

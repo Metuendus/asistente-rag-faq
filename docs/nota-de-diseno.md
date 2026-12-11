@@ -6,7 +6,7 @@
 
 ## 1. Qué construí
 
-Un asistente de chat que responde dudas de clientes y prospectos **solo** con contenido público de banamex.com, cita la página de donde sacó cada respuesta y sabe cuándo no debe contestar. Corre en local con una interfaz web sencilla (Streamlit).
+Un asistente de chat que responde dudas de clientes y prospectos **solo** con contenido público de banamex.com, cita la página de donde sacó cada respuesta y sabe cuándo no debe contestar. Corre en local: frontend en Next.js, API en FastAPI y el agente en Google ADK.
 
 ## 2. Alcance y por qué
 
@@ -20,16 +20,16 @@ Un asistente de chat que responde dudas de clientes y prospectos **solo** con co
 
 **Criterio:** elegí los temas que supongo que generan más llamadas (no tengo datos del centro de atención) y que ya están respondidos en el sitio: cuánto cuesta, qué necesito, cómo hago un trámite y qué hago si tengo un problema. Además, son informativos y de bajo riesgo. Afore y seguros tienen su propia regulación y otros canales, así que los dejé fuera para un prototipo de 2 horas. De 293 URLs descargadas, 271 tienen contenido propio; 11 cargan su contenido con JavaScript y 8 son solo menús.
 
-## 3. Arquitectura: RAG propio, sin frameworks
+## 3. Arquitectura: agente ADK con RAG propio
 
 ```
 banamex.com (sitemap) ─► recolectar.py ─► copia local (HTML + texto, URL y fecha) ─► fragmentos de ~900 caracteres
-Pregunta ─► reglas previas ─► BM25 + sinónimos ─► top-6 fragmentos ─► Claude Haiku 5.5 (solo esas fuentes, en JSON;
-          (datos sensibles)   + bono por título                     responde JSON con tipo, respuesta y fuentes)
-                                                                       └─► verificación de cifras ─► chat con fuentes
+Next.js ─► FastAPI ─► agente ADK:  before_model_callback   guarda de datos sensibles + BM25 (top-6) + fuentes en JSON
+                                    modelo                  Claude Haiku 5.5 vía LiteLLM → JSON (tipo, respuesta, fuentes)
+                                    after_model_callback    valida el JSON (Pydantic) + verifica cada cifra en las fuentes
 ```
 
-RAG clásico de «recuperar y luego generar», en ~100 líneas de Python (`motor.py`): sin LangChain, sin LlamaIndex y sin base vectorial. El índice (1,734 fragmentos) se arma en memoria al iniciar.
+RAG clásico de «recuperar y luego generar»: la búsqueda (`motor.py`) no usa LangChain, LlamaIndex ni base vectorial, y el índice (1,654 fragmentos) se arma en memoria. Los controles viven como **callbacks de ADK**, no como código suelto: cada paso queda en el estado de la sesión (`control`, puntaje, URLs recuperadas, JSON válido, cifras sin respaldo) y se ve en la traza de `adk web`. Si el puntaje BM25 es bajo o hay un dato sensible, el callback responde sin llamar al modelo.
 
 ## 4. Decisiones clave
 
@@ -38,6 +38,7 @@ RAG clásico de «recuperar y luego generar», en ~100 líneas de Python (`motor
 | **RAG**, sin fine-tuning | Comisiones y CAT cambian; actualizar es volver a descargar, y cada respuesta se rastrea a su fuente. |
 | **BM25 propio** con sinónimos y bono por título/URL | El corpus cabe en memoria; cero dependencias; explicable línea por línea; muy bueno con nombres de producto (Costco, Oro, CLABE). Alternativas: TF-IDF, `rank_bm25`, SQLite FTS5, OpenSearch o Vertex AI Search; para producción, búsqueda híbrida con embeddings. |
 | **Claude Haiku 5.5** con esfuerzo bajo | Empezar por el modelo más pequeño y subir solo si los evals lo piden. El trabajo pesado lo hace la búsqueda; el modelo redacta con fuentes ya elegidas. Cuesta ~40 veces menos que Opus 5.5. El modelo está aislado en una función: cambiarlo es una línea. |
+| **Google ADK** para orquestar | Controles medibles y auditables con un protocolo estándar (callbacks, sesiones, eventos y trazas) en lugar de un flujo a la medida; el mismo agente se despliega después en Agent Engine. Plan B: `ASISTENTE_MOTOR=api` usa el SDK de Anthropic directo. |
 | **Salida estructurada** con 5 tipos (responde, no encontrado, dato personal, asesoría, fuera de alcance) | Hace medible el comportamiento y permite que interfaz y métricas reaccionen a cada caso. |
 | **Contenido externo como JSON** | Guía oficial de Anthropic contra prompt injection: el contenido recuperado se trata como datos, no como instrucciones. |
 | **Reglas antes del modelo** | Tarjeta, CLABE, NIP o CVV nunca llegan al modelo: se bloquean y se ocultan en pantalla. |
@@ -79,5 +80,5 @@ RAG clásico de «recuperar y luego generar», en ~100 líneas de Python (`motor
 2. **Contenido:** PDF de contratos y folletos al RAG, con versión y fecha de vigencia.
 3. **Calidad:** set dorado de 200 a 300 preguntas reales del centro de atención; promptfoo en CI con umbral mínimo para publicar.
 4. **Búsqueda híbrida** (léxica + semántica) y re-ranking.
-5. **Plataforma:** en la nube del banco. En Google Cloud, por ejemplo: Vertex AI Search o RAG Engine, ADK y Agent Engine con trazas, logs y evaluación integrados.
+5. **Plataforma:** en la nube del banco. En Google Cloud, por ejemplo: Vertex AI Search o RAG Engine, el mismo agente ADK desplegado en Agent Engine, con Cloud Trace, logs y evaluación integrados.
 6. **Gobierno y piloto:** Riesgo, Cumplimiento y Seguridad; piloto en un canal acotado con KPI: % resuelto sin llamada, satisfacción, % escalado a humano, errores por cada 1,000 y costo por conversación.
