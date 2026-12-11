@@ -42,7 +42,7 @@ Plan B sin ADK (SDK de Anthropic directo, salida con JSON Schema): `ASISTENTE_MO
 | `datos/html/` | Copia local del HTML descargado (gzip) |
 | `promptfooconfig.yaml` | Evaluación con promptfoo: graders deterministas + juez LLM (Sonnet 5.5) |
 | `evaluacion/` | Preguntas (CSV), proveedor y aserciones de promptfoo, benchmark de recuperación, resultados y su exportación a XLSX |
-| `docs/nota-de-diseno.pdf` | Arquitectura, decisiones, riesgos y pasos a producción |
+| `docs/nota-de-diseno.pptx` | Nota de diseño en 5 slides: alcance, arquitectura, decisiones, evaluación, riesgos y producción |
 | `docs/bitacora.md` | Supuestos, atajos, uso de IA, tiempo y modelo |
 
 ## Llave del modelo en Secret Manager
