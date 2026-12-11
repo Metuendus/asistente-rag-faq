@@ -69,6 +69,8 @@ def guardas_y_busqueda(callback_context: CallbackContext, llm_request: LlmReques
     estado["control"] = "modelo"
     estado["fragmentos"] = [{"url": f.url, "titulo": f.titulo, "fecha": f.fecha, "texto": f.texto} for _, f in resultados]
     # Las fuentes van como JSON en el turno del usuario: el modelo las trata como datos, no como instrucciones.
+    # Memoria corta: solo los últimos 2 intercambios previos, para seguir el hilo sin arrastrar respuestas viejas.
+    llm_request.contents = llm_request.contents[-5:]
     llm_request.contents[-1] = types.Content(role="user", parts=[types.Part(
         text=f"<fragmentos>\n{motor.contexto_json(resultados)}\n</fragmentos>\n\n<pregunta>{pregunta}</pregunta>")])
     return None

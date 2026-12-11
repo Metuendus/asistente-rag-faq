@@ -49,7 +49,7 @@ export function AssistantBubble({ id, datos }: { id: string; datos: ChatResponse
         <span className="sr-only">Asistente:</span>
         <StatusChip tipo={datos.tipo} />
       </div>
-      <p className="text-[15px] leading-relaxed text-charcoal">
+      <p className="whitespace-pre-line text-[15px] leading-relaxed text-charcoal">
         <TextoConCitas texto={datos.respuesta} total={datos.fuentes.length} prefijo={id} />
       </p>
       <SourcesList fuentes={datos.fuentes} prefijo={id} />
