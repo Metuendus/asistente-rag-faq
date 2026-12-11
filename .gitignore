@@ -1,0 +1,4 @@
+__pycache__/
+.venv/
+.promptfoo/
+node_modules/

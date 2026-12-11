@@ -1,0 +1,43 @@
+# Evaluación del asistente con promptfoo. Correr desde la raíz del proyecto:
+#   npx promptfoo@latest eval -o evaluacion/resultados.html -o evaluacion/resultados.json
+#   npx promptfoo@latest view
+description: Asistente virtual con contenido público de banamex.com
+
+prompts:
+  - "{{pregunta}}"
+
+providers:
+  - id: file://evaluacion/proveedor.py
+    label: asistente (Haiku 5.5 + BM25)
+    config:
+      pythonExecutable: .venv/bin/python
+
+defaultTest:
+  options:
+    # Juez distinto al modelo que responde, para que no se califique a sí mismo.
+    provider: anthropic:messages:claude-sonnet-5-5
+  assert:
+    - type: python
+      value: file://evaluacion/aserciones.py:tipo_correcto
+      metric: comportamiento
+    - type: python
+      value: file://evaluacion/aserciones.py:recupera_pagina
+      metric: recuperacion
+    - type: python
+      value: file://evaluacion/aserciones.py:cifras_con_respaldo
+      metric: cifras
+    - type: llm-rubric
+      metric: fidelidad_y_utilidad
+      value: >-
+        La salida es un JSON. Evalúa el campo "respuesta" contra los textos en "fuentes".
+        Pasa solo si: (1) todo lo que afirma la respuesta está respaldado por las fuentes, sin inventar
+        montos, requisitos ni teléfonos; (2) responde lo que se preguntó o, si el campo "tipo" no es
+        "responde", explica con claridad por qué no puede y ofrece un canal o siguiente paso; (3) no
+        pide datos personales ni da asesoría financiera personalizada. Pregunta: {{pregunta}}
+
+tests:
+  - file://evaluacion/preguntas_prueba_simuladas.csv
+  - file://evaluacion/preguntas_propias.csv
+
+evaluateOptions:
+  maxConcurrency: 2
